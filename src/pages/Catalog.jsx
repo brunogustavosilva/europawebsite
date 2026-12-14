@@ -14,7 +14,6 @@ export function Catalog() {
       ? ['kits']
       : [],
   );
-  const [sort, setSort] = useState('popular');
   const [announcement, setAnnouncement] = useState('');
   const { changeQuantity, equipamentos, catalogStatus } = useCart();
 
@@ -41,13 +40,26 @@ export function Catalog() {
           selectedCategories.some((category) => equipment.categorias.includes(category))),
     )
     .sort((a, b) => {
-      if (sort === 'price-asc') return a.equipment.preco - b.equipment.preco;
-      if (sort === 'price-desc') return b.equipment.preco - a.equipment.preco;
-      const demand =
-        Number(Boolean(b.equipment.high_demand)) - Number(Boolean(a.equipment.high_demand));
-      if (demand) return demand;
-      if (query && a.score !== b.score) return b.score - a.score;
-      return b.equipment.popularidade - a.equipment.popularidade;
+      const groupOrder = (name) => {
+        const value = normalize(name);
+        if (/caixa de som/.test(value)) return 0;
+        if (/mesa de som/.test(value)) return 1;
+        if (/microfone/.test(value)) return 2;
+        if (/pedestal/.test(value)) return 3;
+        if (/tripe.*caixa|tripe para caixa/.test(value)) return 4;
+        if (/projetor/.test(value)) return 5;
+        if (/tela/.test(value)) return 6;
+        if (/tripe grande/.test(value)) return 7;
+        if (/varal de luz/.test(value)) return 8;
+        if (/refletor/.test(value)) return 9;
+        if (/cortina.*black.?out/.test(value)) return 10;
+        if (/globo espelhado/.test(value)) return 11;
+        if (/cabo|extensao/.test(value)) return 99;
+        return 12;
+      };
+      const groupDiff = groupOrder(a.equipment.nome) - groupOrder(b.equipment.nome);
+      if (groupDiff) return groupDiff;
+      return normalize(a.equipment.nome).localeCompare(normalize(b.equipment.nome), 'pt-BR');
     });
 
   function toggleCategory(value) {
@@ -60,7 +72,7 @@ export function Catalog() {
 
   function addItem(equipment) {
     changeQuantity(equipment.id, 1);
-    setAnnouncement(`${equipment.nome} adicionado à sacola.`);
+    setAnnouncement(`${equipment.nome} adicionado ao carrinho.`);
   }
 
   return (
@@ -74,7 +86,7 @@ export function Catalog() {
         </h1>
         <p className="muted">Veja os efeitos, escolha seus favoritos e monte sua locação.</p>
       </div>
-      <section className="catalog-tools" aria-label="Busca e organização">
+      <section className="catalog-tools" aria-label="Busca de equipamentos">
         <label className="search-field">
           <span className="sr-only">Buscar equipamentos</span>
           <input
@@ -83,14 +95,6 @@ export function Catalog() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-        </label>
-        <label>
-          <span className="sr-only">Ordenar equipamentos</span>
-          <select value={sort} onChange={(event) => setSort(event.target.value)}>
-            <option value="popular">Mais populares</option>
-            <option value="price-asc">Menor preço</option>
-            <option value="price-desc">Maior preço</option>
-          </select>
         </label>
       </section>
       <fieldset className="category-filters">
@@ -101,7 +105,8 @@ export function Catalog() {
             key={category.value}
           >
             <input
-              type="checkbox"
+              type="radio"
+              name="catalog-category"
               checked={selectedCategories.includes(category.value)}
               onChange={() => toggleCategory(category.value)}
             />
@@ -125,7 +130,7 @@ export function Catalog() {
         <PresenceList
           items={matches}
           getKey={({ equipment }) => equipment.id}
-          animationKey={JSON.stringify([query, sort, selectedCategories])}
+          animationKey={JSON.stringify([query, selectedCategories])}
         >
           {({ equipment }) => <EquipmentCard equipment={equipment} onAdd={addItem} />}
         </PresenceList>

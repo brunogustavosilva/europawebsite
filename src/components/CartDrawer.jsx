@@ -9,7 +9,7 @@ export function CartDrawer({ open, onClose }) {
   const { count, total } = useCart();
 
   return (
-    <Modal open={open} onClose={onClose} title="Sua sacola">
+    <Modal open={open} onClose={onClose} title="Seu carrinho">
       <CartItems />
       <footer className="cart-summary">
         <KitSuggestion />
@@ -17,7 +17,7 @@ export function CartDrawer({ open, onClose }) {
           <span>Total dos equipamentos</span>
           <strong>{money(total)}</strong>
         </div>
-        {count > 0 && <Button href="/locacao">Continuar locação ↗</Button>}
+        {count > 0 && <Button href="/locacao">Continuar para a locação ↗</Button>}
         <p className="muted">Disponibilidade e serviços confirmados pela equipe.</p>
       </footer>
     </Modal>

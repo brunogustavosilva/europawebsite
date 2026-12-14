@@ -120,10 +120,10 @@ export function App() {
             acknowledgeAddition();
           }}
           aria-haspopup="dialog"
-          aria-label={`Abrir sacola, ${count} itens`}
+          aria-label={`Ver carrinho, ${count} itens`}
         >
           {unseenAddition && count > 0 && <i className="cart-notification" aria-hidden="true" />}
-          Sacola <span aria-live="polite">{count}</span>
+          Ver carrinho <span aria-live="polite">{count}</span>
         </button>
       )}
       {discountFeedback && (

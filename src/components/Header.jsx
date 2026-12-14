@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import logo from '../assets/logo-euro-l.svg';
 import { navigation, site } from '../data/site.js';
-import { whatsappLink } from '../utils/format.js';
-import { Button } from './Button.jsx';
 import { Modal } from './Modal.jsx';
 
 export function Header({ theme, onThemeChange, page }) {
@@ -35,14 +33,6 @@ export function Header({ theme, onThemeChange, page }) {
         >
           {theme === 'light' ? '☾' : '☾ ✧'}
         </button>
-        <Button
-          className="header-contact"
-          href={whatsappLink()}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Fale com a gente ↗
-        </Button>
         <button
           className="icon-button menu-toggle"
           aria-label="Abrir menu"
@@ -56,9 +46,6 @@ export function Header({ theme, onThemeChange, page }) {
         <nav className="mobile-nav" aria-label="Navegação móvel">
           {links}
         </nav>
-        <Button href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-          Entrar em contato ↗
-        </Button>
       </Modal>
     </header>
   );

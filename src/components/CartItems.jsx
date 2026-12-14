@@ -10,12 +10,14 @@ export function CartItems() {
       {catalogStatus !== 'ready' && (
         <p role="status">
           {catalogStatus === 'loading'
-            ? 'Carregando sua sacola…'
+            ? 'Carregando seu carrinho…'
             : 'Não foi possível carregar os equipamentos. Recarregue a página para tentar novamente.'}
         </p>
       )}
       {catalogStatus === 'ready' && !items.length && (
-        <p className="empty-state">Sua sacola está vazia. Escolha seus equipamentos no catálogo.</p>
+        <p className="empty-state">
+          Seu carrinho está vazio. Escolha seus equipamentos no catálogo.
+        </p>
       )}
       {discount > 0 && (
         <p className="kit-discount-notice" role="status">

@@ -22,9 +22,6 @@ export function Home() {
           </p>
           <div className="hero-actions">
             <Button href="/equipamentos">Explorar equipamentos ↗</Button>
-            <a className="text-link" href="#help">
-              Como funciona ↓
-            </a>
           </div>
           <p className="hero-note">Você escolhe. A gente ajuda a fazer acontecer.</p>
         </Reveal>
@@ -62,7 +59,7 @@ export function Home() {
             <br />
             qualquer evento.
           </h2>
-          <p className="muted">Explore os efeitos e monte sua sacola do seu jeito.</p>
+          <p className="muted">Explore os efeitos e monte seu carrinho do seu jeito.</p>
         </div>
         <Button href="/equipamentos">Ver catálogo ↗</Button>
       </Reveal>

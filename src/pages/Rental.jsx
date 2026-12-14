@@ -12,6 +12,9 @@ function sanitizeDetails(saved) {
   return {
     date: typeof saved?.date === 'string' ? saved.date : '',
     address: typeof saved?.address === 'string' ? saved.address : '',
+    pickup: Boolean(saved?.pickup),
+    guests: typeof saved?.guests === 'string' ? saved.guests : '',
+    environments: Array.isArray(saved?.environments) ? saved.environments : [],
   };
 }
 
@@ -19,12 +22,12 @@ export function Rental() {
   const { items, total, discount, services, setService } = useCart();
   const [details, setDetails] = useLocalStorage(
     'eurolight-rental-details-v1',
-    { date: '', address: '' },
+    { date: '', address: '', pickup: false, guests: '', environments: [] },
     sanitizeDetails,
   );
   const [error, setError] = useState('');
   const holidayLabel = rentalHolidayLabel(details.date);
-  const addressRequired = services.delivery || services.installation;
+  const addressRequired = !details.pickup && (services.delivery || services.installation);
 
   function updateDetail(name, value) {
     setDetails((current) => ({ ...current, [name]: value }));
@@ -56,9 +59,14 @@ export function Rental() {
       ...(discount > 0 ? [`Desconto de kit aplicado: ${money(discount)}`] : []),
       `Valor da locação: ${money(total)}`,
       `Data: ${formattedDate}`,
-      ...(services.delivery
-        ? [`Endereço de entrega: ${details.address.trim()}`]
-        : ['Retiro na loja: Rua Arsênio de Azevedo, 166, Cajuru.']),
+      `Convidados aproximados: ${details.guests || 'Não informado'}`,
+      `Ambiente: ${details.environments.join(', ') || 'Não informado'}`,
+      `Opção: ${details.pickup ? 'Retirar e devolver na loja' : 'Entrega/coleta no endereço'}`,
+      ...(details.pickup
+        ? ['Retirar e devolver na loja.']
+        : services.delivery
+          ? [`Endereço de entrega: ${details.address.trim()}`]
+          : ['Retiro na loja: Rua Arsênio de Azevedo, 166, Cajuru.']),
       ...(services.installation ? ['Solicito instalação.'] : []),
     ].join('\n');
 
@@ -89,7 +97,10 @@ export function Rental() {
               <input
                 type="checkbox"
                 checked={services.installation}
-                onChange={(event) => setService('installation', event.target.checked)}
+                onChange={(event) => {
+                  if (event.target.checked && details.pickup) updateDetail('pickup', false);
+                  setService('installation', event.target.checked);
+                }}
               />{' '}
               Instalação
             </label>
@@ -97,18 +108,35 @@ export function Rental() {
               <input
                 type="checkbox"
                 checked={services.delivery}
-                onChange={(event) => setService('delivery', event.target.checked)}
+                onChange={(event) => {
+                  if (event.target.checked && details.pickup) updateDetail('pickup', false);
+                  setService('delivery', event.target.checked);
+                }}
               />{' '}
               Entrega
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={details.pickup}
+                onChange={(event) => {
+                  updateDetail('pickup', event.target.checked);
+                  if (event.target.checked) {
+                    setService('delivery', false);
+                    setService('installation', false);
+                  }
+                }}
+              />{' '}
+              Retirar e devolver na loja
             </label>
           </fieldset>
           <p className="muted">
             <small>A instalação inclui entrega.</small>
           </p>
           <p className="delivery-benefit" aria-live="polite">
-            {Math.round(total * 100) >= 35000
-              ? 'Sua locação tem entrega e instalação grátis!'
-              : 'A partir de R$ 350,00 em locação, entrega e instalação são grátis. Abaixo desse valor, as taxas são sob consulta.'}
+            A partir de R$ 450,00 em locação, não há custo de entrega e coleta para Curitiba, demais
+            localidades sob consulta. Abaixo desse valor, as taxas são cobradas conforme distância
+            da loja.
           </p>
           <label className="form-field">
             Data do evento
@@ -120,6 +148,41 @@ export function Rental() {
             />
             {holidayLabel && <small aria-live="polite">{holidayLabel}</small>}
           </label>
+          <label className="form-field">
+            Número aproximado de convidados
+            <input
+              type="number"
+              min="1"
+              inputMode="numeric"
+              value={details.guests}
+              onChange={(event) => updateDetail('guests', event.target.value)}
+            />
+          </label>
+          <fieldset className="service-options environment-options">
+            <legend>O ambiente onde serão instaladas as luzes é:</legend>
+            {[
+              'Ambiente fechado',
+              'Ambiente aberto',
+              'Ambas as situações',
+              'Ambiente parcialmente fechado',
+            ].map((environment) => (
+              <label key={environment}>
+                <input
+                  type="checkbox"
+                  checked={details.environments.includes(environment)}
+                  onChange={(event) =>
+                    updateDetail(
+                      'environments',
+                      event.target.checked
+                        ? [...details.environments, environment]
+                        : details.environments.filter((item) => item !== environment),
+                    )
+                  }
+                />{' '}
+                {environment}
+              </label>
+            ))}
+          </fieldset>
           <label className="form-field">
             Endereço de entrega
             <input
@@ -134,7 +197,8 @@ export function Rental() {
             />
             {!addressRequired && (
               <small className="muted">
-                Selecione entrega ou instalação para informar o endereço.
+                Selecione entrega ou instalação, ou desmarque retirada na loja, para informar o
+                endereço.
               </small>
             )}
           </label>
@@ -144,7 +208,7 @@ export function Rental() {
             </p>
           )}
           <Button type="submit" variant="contact" disabled={!items.length}>
-            Solicitar pelo WhatsApp ↗
+            Encaminhar para o WhatsApp ↗
           </Button>
           <p className="muted">
             <small>A solicitação será enviada para confirmação de disponibilidade.</small>
@@ -152,8 +216,9 @@ export function Rental() {
         </form>
       </div>
       <p className="document-notice">
-        No dia da locação fazemos um contrato. Tenha em mãos seu documento de identidade e
-        comprovante de residência em seu nome.
+        Próximo a data do seu evento entramos em contato para combinar a hora aproximada da sua
+        entrega quando for o caso. Tenha em mãos documentos pessoais e comprovante de endereço, se
+        preferir pode encaminhar tudo no WhatsApp antecipadamente.
       </p>
     </main>
   );

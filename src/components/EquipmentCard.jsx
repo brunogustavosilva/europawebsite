@@ -3,6 +3,8 @@ import { money } from '../utils/format.js';
 import { Button } from './Button.jsx';
 import logo from '../assets/logo-euro-l.svg';
 
+let activePreview = null;
+
 export function EquipmentCard({ equipment, onAdd }) {
   const [wave, setWave] = useState(0);
   const videoRef = useRef(null);
@@ -17,7 +19,9 @@ export function EquipmentCard({ equipment, onAdd }) {
       setPreview(false);
     } else {
       try {
+        if (activePreview && activePreview !== video) activePreview.pause();
         await video.play();
+        activePreview = video;
         setPreview(true);
       } catch {
         setPreview(false);
@@ -48,6 +52,7 @@ export function EquipmentCard({ equipment, onAdd }) {
               preload="none"
               className="equipment-preview"
               data-visible={preview}
+              onPause={() => setPreview(false)}
             />
             <button
               className="preview-button"
@@ -83,7 +88,7 @@ export function EquipmentCard({ equipment, onAdd }) {
             aria-label={`Alugar ${equipment.nome}`}
           >
             {wave > 0 && <span key={wave} className="rent-wave" aria-hidden="true" />}
-            Alugar +
+            Adicionar ao carrinho +
           </Button>
         </div>
       </div>
